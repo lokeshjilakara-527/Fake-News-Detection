@@ -38,11 +38,28 @@ def make_xlsx():
 
 
 def make_pdf():
-    from fpdf import FPDF
-    pdf = FPDF(); pdf.add_page(); pdf.set_font("Helvetica", size=12)
-    pdf.multi_cell(0, 8, "Officials said the new metro line will open in June after safety checks. "
-                         "The transport authority confirmed the schedule on Tuesday.")
-    return bytes(pdf.output())
+    text = (
+        "Officials said the new metro line will open in June after safety checks. "
+        "The transport authority confirmed the schedule on Tuesday."
+    )
+    content = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode("latin-1")
+    header = b"%PDF-1.4\n"
+    objs = [
+        b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+        b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+        b"4 0 obj\n<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"\nendstream\nendobj\n",
+        b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+        b"5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n",
+    ]
+    pdf = header + b"".join(objs)
+    offset = len(header)
+    entries = [b"0000000000 65535 f \n"]
+    for obj in objs:
+        entries.append(f"{offset:010d} 00000 n \n".encode())
+        offset += len(obj)
+    xref = b"xref\n0 6\n" + b"".join(entries)
+    trailer = b"trailer\n<< /Root 1 0 R /Size 6 >>\nstartxref\n" + str(len(pdf)).encode() + b"\n%%EOF\n"
+    return pdf + xref + trailer
 
 
 def main():
