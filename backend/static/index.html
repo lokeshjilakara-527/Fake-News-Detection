@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VeriFact AI — Live News Verification</title>
+<meta name="description" content="Paste a news URL. VeriFact AI extracts the full article, reasons over it with an LLM, cross-checks trusted sources, and returns an explainable credibility verdict." />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2305070F'/><path d='M16 4l10 4v7c0 6-4.2 10.5-10 13-5.8-2.5-10-7-10-13V8z' fill='none' stroke='%233B82F6' stroke-width='2'/><path d='M11 16l3.5 3.5L21 12' fill='none' stroke='%2322C55E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#top" class="brand" aria-label="VeriFact AI home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 6.6-4.6 11.6-11 14-6.4-2.4-11-7.4-11-14V7z" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M10.5 16l3.8 3.8L21.5 11.8" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Veri<b>Fact</b> <em>AI</em></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#live-news">Live News</a>
+      <a href="#top" data-scroll="analyzer">Analyze URL</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#how">How it works</a>
+    </nav>
+    <div class="nav-right">
+      <span class="status-pill" id="modelStatus"><i class="dot"></i><span>connecting…</span></span>
+      <button class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="grid-tex" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow reveal">LLM reasoning · cross-source verification</p>
+      <h1 class="reveal">Check any story<br>against the open web.</h1>
+      <p class="sub reveal">Paste a news URL. VeriFact AI pulls the full article, reasons over it with an LLM, cross-checks trusted outlets, and returns an <b>explainable</b> credibility verdict — every input shown, nothing treated as absolute truth.</p>
+
+      <div class="analyzer reveal" id="analyzer">
+        <div class="an-tabs" role="tablist" aria-label="Input type">
+          <button class="an-tab active" data-tab="url" role="tab" aria-selected="true">URL</button>
+          <button class="an-tab" data-tab="text" role="tab" aria-selected="false">Text</button>
+          <button class="an-tab" data-tab="file" role="tab" aria-selected="false">Upload file</button>
+        </div>
+
+        <div class="an-panel" data-panel="url">
+          <div class="analyzer-in">
+            <svg class="link-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <label class="sr-only" for="inputUrl">Article URL</label>
+            <input id="inputUrl" type="url" inputmode="url" placeholder="Paste an article URL, e.g. https://www.reuters.com/…" />
+          </div>
+        </div>
+
+        <div class="an-panel hidden" data-panel="text">
+          <label class="sr-only" for="inputText">Text to verify</label>
+          <textarea id="inputText" placeholder="Paste any text — a news article, a claim, a social-media post — in any language."></textarea>
+          <div class="an-meta"><span id="charCount">0 characters</span><span class="hint">any of 100+ languages · auto-detected</span></div>
+        </div>
+
+        <div class="an-panel hidden" data-panel="file">
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload a file">
+            <input id="fileInput" type="file" class="sr-only" accept=".pdf,.docx,.doc,.pptx,.ppt,.xlsx,.xls,.csv,.txt,.md,.png,.jpg,.jpeg,.webp,.bmp,.tiff" />
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M12 16V4m0 0L8 8m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>Drag &amp; drop a file, or <b>browse</b></p>
+            <span class="dz-hint">PDF · DOCX · PPTX · XLSX · CSV · TXT · images (OCR)</span>
+          </div>
+          <div class="file-preview hidden" id="filePreview"></div>
+        </div>
+
+        <div class="analyzer-foot">
+          <span class="lang-badge hidden" id="langBadge"></span>
+          <button class="btn-primary" id="analyzeBtn"><span class="btn-label">Analyze</span>
+            <svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="progress hidden" id="progress"><i></i></div>
+        <p class="err" id="analyzeErr" role="alert"></p>
+        <p class="ana-hint">Accepts a URL, pasted text, or an uploaded document/image. The server extracts the text, detects language, runs an LLM fact-check and cross-checks trusted sources. First run takes a few seconds.</p>
+      </div>
+
+      <div class="hero-stats reveal">
+        <div class="stat"><b id="statTotal" data-count="0">0</b><span>Articles analysed</span></div>
+        <div class="stat"><b id="statCred">—</b><span>Avg credibility</span></div>
+        <div class="stat"><b id="statProvider">—</b><span>LLM provider</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANALYSIS REPORT -->
+  <section class="result" id="result" aria-live="polite">
+    <div class="wrap"><div class="report" id="report"></div></div>
+  </section>
+
+  <!-- LIVE NEWS -->
+  <section class="section" id="live-news">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><p class="kicker">The newsroom</p><h2>Live headlines</h2></div>
+        <p class="section-note" id="newsSource"></p>
+      </div>
+      <div class="cat-chips reveal" id="catChips" role="tablist" aria-label="Categories"></div>
+      <div class="news-grid" id="newsGrid"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="section alt" id="dashboard">
+    <div class="wrap">
+      <div class="section-head reveal"><div><p class="kicker">Analytics</p><h2>Verification dashboard</h2></div></div>
+      <div class="dash-stats reveal">
+        <div class="dcard"><span class="dk">Total analysed</span><b id="dTotal" data-count="0">0</b></div>
+        <div class="dcard green"><span class="dk">Real / likely real</span><b id="dReal" data-count="0">0</b></div>
+        <div class="dcard red"><span class="dk">Fake / likely fake</span><b id="dFake" data-count="0">0</b></div>
+        <div class="dcard"><span class="dk">Avg credibility</span><b id="dAvg">0</b></div>
+      </div>
+      <div class="dash-charts">
+        <div class="panel reveal"><h3>Verdict distribution</h3><div class="chart-wrap"><canvas id="verdictChart"></canvas></div></div>
+        <div class="panel reveal"><h3>By category</h3><div class="chart-wrap"><canvas id="catChart"></canvas></div></div>
+        <div class="panel reveal"><h3>Top sources</h3><div id="topSources" class="bars"></div></div>
+        <div class="panel reveal"><h3>Trending keywords</h3><div id="topKeywords" class="tags"></div></div>
+      </div>
+      <div class="history reveal">
+        <div class="history-head"><h3>Recent analyses</h3></div>
+        <div class="table-scroll"><table class="htable">
+          <thead><tr><th>Headline</th><th>Source</th><th>Verdict</th><th>Credibility</th><th>When</th><th></th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal"><div><p class="kicker">Transparent by design</p><h2>How the verdict is built</h2></div></div>
+      <div class="how-grid" id="howGrid"></div>
+      <p class="how-note reveal">The credibility score is a <b>transparent weighted blend</b> — source reputation, cross-source agreement, LLM confidence, writing style, evidence found and internal consistency. Every input and its contribution are shown on each report. An LLM assessment is <b>evidence, not proof</b>; VeriFact never presents a result as verified fact.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="brand"><svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l11 4v8c0 6.6-4.6 11.6-11 14-6.4-2.4-11-7.4-11-14V7z" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M10.5 16l3.8 3.8L21.5 11.8" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Veri<b>Fact</b> <em>AI</em></span></div>
+    <p>Live news verification · NewsData.io + LLM reasoning + cross-source checks.</p>
+    <p class="copy">© <span id="year"></span> Lokesh Jilakara — portfolio project. AI assessments are not a substitute for professional fact-checking.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="/js/config.js" defer></script>
+<script src="/js/api.js" defer></script>
+<script src="/js/ui.js" defer></script>
+<script src="/js/news.js" defer></script>
+<script src="/js/analyze.js" defer></script>
+<script src="/js/dashboard.js" defer></script>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

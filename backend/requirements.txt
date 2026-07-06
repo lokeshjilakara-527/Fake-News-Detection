@@ -1,0 +1,31 @@
+Flask>=3.0
+Flask-Cors>=4.0
+requests>=2.31
+python-dotenv>=1.0
+
+# --- URL + HTML extraction ---
+beautifulsoup4>=4.12
+trafilatura>=1.8
+newspaper3k>=0.2.8
+lxml_html_clean>=0.1
+
+# --- file extraction ---
+pdfplumber>=0.11
+python-docx>=1.1
+python-pptx>=0.6
+openpyxl>=3.1
+pandas>=2.0
+Pillow>=10.0
+pytesseract>=0.3        # also requires the Tesseract binary on the host (apt-get install tesseract-ocr)
+
+# --- language + NLP ---
+langdetect>=1.0
+sentence-transformers>=2.6   # optional; token-overlap fallback if absent
+
+# --- LLM providers (install those you use) ---
+google-generativeai>=0.7
+openai>=1.30                 # also used for Groq (OpenAI-compatible endpoint)
+anthropic>=0.34
+
+# --- storage ---
+pymongo>=4.6
